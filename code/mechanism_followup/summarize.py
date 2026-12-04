@@ -237,7 +237,11 @@ for n in (10, 50):
 
 # ---------------------------------------------------------------- T5
 t5 = json.load(open(os.path.join(RES, "T5", "t5_summary.json")))
-add("T5: see REPORT_T5_T8.md table (d8 dense vs Engram, 800 neurons each)", "all diff CIs include 0",
+t5_excl = [f"{g}/{m}" for g, v in t5.items() if isinstance(v, dict)
+           for m, x in v.items() if isinstance(x, dict) and "diff_engram_minus_base" in x
+           and not (x["diff_engram_minus_base"][1] <= 0 <= x["diff_engram_minus_base"][2])]
+add("T5: see REPORT_T5_T8.md table (d8 dense vs Engram, 800 neurons each)",
+    "all diff CIs include 0" if not t5_excl else "CI excludes 0: " + ", ".join(t5_excl),
     "T5/t5_summary.json")
 
 print("# Paper numbers from the mechanism follow-up\n")

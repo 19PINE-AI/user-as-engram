@@ -21,11 +21,12 @@ Headline results (vs. a per-user LoRA, on Mini-Engram-d20):
 - **88 KB per user** instead of 14.2 MB, with the backbone left bit-identical and
   zero cross-user leakage by construction.
 - **The locality comes from a key, not a gate** (follow-up, Nov 2026). On the same
-  474 facts, an Engram write leaves every layer before its read bit-identical while a
-  LoRA moves every layer at every token. In Qwen3-8B, a new gated neuron leaks a fact
-  to other people as often as a rank-1 LoRA (~50%); subject-keyed ROME leaks 12%
-  (<3% in early layers). Counter-example training also makes a LoRA subject-specific,
-  but costs two-hop reasoning past the early layers. Records:
+  474 facts, an Engram write leaves every layer before its read bit-identical (and every
+  non-trigger position, for 473/474 facts) while a LoRA moves the residual by ~46% of its
+  norm after block 1, at every position. In Qwen3-8B, a new gated neuron leaks a fact to
+  other people about as much as a rank-1 LoRA (~50% mean probability of the edited
+  answer); subject-keyed ROME leaks 12% (<3% in early layers). Counter-example training
+  also greatly reduces a LoRA's leak, but costs two-hop reasoning past the early layers. Records:
   [`results/mechanism_followup/`](results/mechanism_followup/).
 - Against retrieval, which method wins is set by deployment: a per-user table
   doesn't grow with the population, so past **~100 facts/user** it overtakes a

@@ -1,7 +1,7 @@
 # T5 / T8 — Neuron audits on nanochat d8 models (Engram vs dense; neuron development over training)
 
-All files are on rtx-pro under `~/clean-tests/results/T5_T8/`. Code is in `code/`; raw outputs are in `T5/<model>/` and `T8/`.
-Labeler, simulator and judge: MiMo Pro (`mimo-v2.6-pro-mopd-local`, box 2/3), temperature 0, blind to which model a neuron came from.
+All files were under `~/clean-tests/results/T5_T8/` on the experiment machine. Code is in `code/`; raw outputs are in `T5/<model>/` and `T8/`.
+Labeler, simulator and judge: MiMo Pro (`mimo-v2.6-pro-mopd-local`, two self-hosted endpoints), temperature 0, blind to which model a neuron came from.
 
 ## Shared audit pipeline (identical protocol for every model and checkpoint)
 - **Neuron:** one of the 2,048 hidden units of a block's MLP. These models use relu², so `post = relu(pre)²`. The "negative pole" is taken from the signed pre-activation.
@@ -15,7 +15,7 @@ Labeler, simulator and judge: MiMo Pro (`mimo-v2.6-pro-mopd-local`, box 2/3), te
 - **Mid-range coverage** (`midrange.py`; extra, tests the critics' "top activations mislead" point): per neuron, 10 contexts where it fires at 10–50% of its max plus 5 where it is 0, shuffled. MiMo judges whether each marked token fits the label. `mid_fit` is the fraction of mid-range contexts judged to fit; `zero_fit` is the false-positive rate on silent contexts.
 
 ## T5 — does Engram make MLP neurons more monosemantic?
-**Models.** `base_d8` (dense) vs `engram_d8`, both from the AGIdock archive. Both are d8: n_embd 512, 8 layers, 2,048 MLP units per layer. Both trained with seed 42 for 4,000 steps × 131k tokens ≈ 524M tokens with identical hyperparameters. Engram is attached at layers 2 and 5 (20k slots per N-gram, 128-dim). Final val bpb is 0.9286 (dense) vs 0.9241 (Engram).
+**Models.** `base_d8` (dense) vs `engram_d8`, both from the project's checkpoint archive. Both are d8: n_embd 512, 8 layers, 2,048 MLP units per layer. Both trained with seed 42 for 4,000 steps × 131k tokens ≈ 524M tokens with identical hyperparameters. Engram is attached at layers 2 and 5 (20k slots per N-gram, 128-dim). Final val bpb is 0.9286 (dense) vs 0.9241 (Engram).
 **No dense d12 baseline exists** in the archive (only `base_d6` and `base_d8`), so the comparison is d8 only.
 **Sample.** 100 random live neurons per layer, so 200 per layer group, 800 per model. No neuron was dead. Every audited neuron got the simulation, substitution and mid-range judgment: 800/800 in each model.
 

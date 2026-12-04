@@ -1,4 +1,4 @@
-"""MiMo Pro client: round-robin over box2/box3 tunnels, max 2 concurrent per box, JSON replies."""
+"""MiMo Pro client: round-robin over two self-hosted endpoints, max 2 concurrent per endpoint, JSON replies."""
 import os, re, json, asyncio, random
 from openai import AsyncOpenAI
 
